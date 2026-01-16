@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Project Details | Alan Joseph Monichan</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "https://cdn.jsdelivr.net/npm/three@0.166.1/build/three.module.js",
+            "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.166.1/examples/jsm/"
+        }
+    }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,200..800&family=Inter:wght@400;500;700&display=swap');
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #faf9f6;
+        }
+
+        .font-display {
+            font-family: 'Bricolage Grotesque', sans-serif;
+        }
+    </style>
+</head>
+
+<body class="w-full min-h-screen flex flex-col md:flex-row md:h-screen md:overflow-hidden">
+
+    <!-- Back Button -->
+    <a href="index.html#projects"
+        class="fixed top-8 left-8 z-50 p-4 bg-white/80 backdrop-blur rounded-full hover:scale-110 transition-transform shadow-lg border border-black/5">
+        <i data-lucide="arrow-left" class="w-6 h-6"></i>
+    </a>
+
+    <!-- Left: 3D Model -->
+    <div id="model-container"
+        class="w-full md:w-[60%] h-[50vh] md:h-full relative bg-[#f0f0f0] border-b md:border-b-0 md:border-r border-black/5 group shrink-0">
+        <!-- 3D Scene Injected Here -->
+
+        <!-- Image Controls -->
+        <div class="absolute inset-x-0 top-1/2 -translate-y-1/2 flex justify-between px-8 z-10 pointer-events-none">
+            <button id="img-prev"
+                class="pointer-events-auto p-4 bg-white/80 backdrop-blur rounded-full hover:bg-black hover:text-white transition-all shadow-lg border border-black/5 opacity-0 group-hover:opacity-100 duration-300">
+                <i data-lucide="chevron-left" class="w-6 h-6"></i>
+            </button>
+            <button id="img-next"
+                class="pointer-events-auto p-4 bg-white/80 backdrop-blur rounded-full hover:bg-black hover:text-white transition-all shadow-lg border border-black/5 opacity-0 group-hover:opacity-100 duration-300">
+                <i data-lucide="chevron-right" class="w-6 h-6"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Right: Details -->
+    <div class="w-full md:w-[40%] h-auto md:h-full bg-white relative flex flex-col md:block">
+        <div class="h-full w-full md:overflow-y-auto p-6 md:p-12 flex flex-col">
+            <div class="max-w-md mx-auto fade-in">
+                <span class="text-xs font-black tracking-[0.4em] text-gray-400 uppercase mb-8 block">Case Study</span>
+
+                <!-- Right Panel Gallery Controls -->
+                <div class="flex items-center gap-4 mb-6">
+                    <button id="right-prev"
+                        class="p-2 rounded-full border border-black/10 hover:bg-black hover:text-white transition-colors">
+                        <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                    </button>
+                    <span class="text-[10px] font-bold tracking-widest uppercase text-gray-400">Gallery</span>
+                    <button id="right-next"
+                        class="p-2 rounded-full border border-black/10 hover:bg-black hover:text-white transition-colors">
+                        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </button>
+                </div>
+
+                <h1 id="project-title"
+                    class="text-4xl md:text-6xl font-black uppercase tracking-tighter leading-[0.9] mb-2 font-display">
+                    Loading...
+                </h1>
+                <h2 id="project-subtitle"
+                    class="text-xl md:text-2xl font-bold text-rose-500 mb-8 font-display tracking-tight"></h2>
+
+                <p id="project-desc" class="text-lg text-gray-600 font-medium leading-relaxed mb-10">
+                    Fetching project details...
+                </p>
+
+                <div class="flex flex-wrap gap-4 mb-12">
+                    <a id="github-link" href="#" target="_blank"
+                        class="inline-flex px-10 py-5 bg-black text-white rounded-full text-xs font-bold tracking-widest hover:scale-105 transition-all items-center space-x-4 uppercase group">
+                        <i data-lucide="github" class="w-5 h-5"></i>
+                        <span>View Source</span>
+                        <i data-lucide="arrow-up-right"
+                            class="w-4 h-4 text-gray-500 group-hover:text-white transition-colors"></i>
+                    </a>
+                </div>
+
+                <div class="mt-20 pt-12 border-t border-black/5 flex flex-wrap gap-4">
+                    <span
+                        class="px-4 py-2 border border-black/10 rounded-full text-[10px] font-bold uppercase tracking-widest">React
+                        Native</span>
+                    <span
+                        class="px-4 py-2 border border-black/10 rounded-full text-[10px] font-bold uppercase tracking-widest">Three.js</span>
+                    <span
+                        class="px-4 py-2 border border-black/10 rounded-full text-[10px] font-bold uppercase tracking-widest">Tailwind</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    </div>
+
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>lucide.createIcons();</script>
+
+    <script type="module">
+        import { initMobile, initLaptop } from './js/phone-model.js?v=2.0';
+
+        // 1. Get Params
+        const params = new URLSearchParams(window.location.search);
+        const title = params.get('title') || 'Unknown Project';
+        const urlDesc = params.get('desc') || 'No description available.';
+        const img = params.get('img');
+        const type = params.get('type') || 'mobile';
+        const link = params.get('link') || '#';
+
+        // 2. Detailed Data Map (from Resume)
+        const detailedInfo = {
+            "React Native Movie DB": {
+                desc: "A high-performance movie discovery application built with React Native. Features include a responsive UI with complex animations, infinite scrolling, and Redux for robust state management. optimized API integration ensures seamless content delivery, while offline caching and 'Favorites' functionality enhance the user experience.",
+                tags: ["React Native", "Redux", "TMDB API", "Animations"],
+                images: [
+                    "movieapp/m1.png", "movieapp/m2.png", "movieapp/m3.png", "movieapp/m4.png", "movieapp/m5.png",
+                    "movieapp/m6.png", "movieapp/m7.png", "movieapp/m8.png", "movieapp/m9.png", "movieapp/m10.png"
+                ]
+            },
+            "Threejs PlayBook": {
+                desc: "An interactive educational platform designed for mastering 3D web graphics. Built with React Native and Three.js, it offers a library of interactive 3D models and a fully functional Augmented Reality (AR) viewer. Serves as a practical, hands-on guide for developers and enthusiasts to explore immersive web technologies.",
+                tags: ["React Native", "Three.js", "AR", "Education"],
+                images: [
+                    "playbook/image.png", "playbook/image copy.png", "playbook/image copy 2.png",
+                    "playbook/image copy 3.png", "playbook/image copy 4.png", "playbook/image copy 5.png",
+                    "playbook/image copy 6.png", "playbook/image copy 7.png", "playbook/image copy 8.png",
+                    "playbook/image copy 9.png", "playbook/image copy 10.png", "playbook/image copy 11.png",
+                    "playbook/image copy 12.png", "playbook/phnsecond.png"
+                ]
+            },
+            "Smartwatch IoT Ecosystem": {
+                desc: "A complete IoT ecosystem integrating custom hardware with a mobile interface. Developed a React Native companion app to intercept notifications and transmit them via Bluetooth Low Energy (BLE) to an Arduino-based wearable. Featured real-time syncing and low-latency communication protocols.",
+                tags: ["React Native", "Arduino", "Embedded C", "Bluetooth BLE"]
+            },
+            "Angel Eyes AI": {
+                desc: "An assistive computer vision system designed to aid visually impaired users. Utilizes OpenCV and TensorFlow to perform real-time object detection and distance estimation, providing instant audio feedback for safe navigation. A minimal viable product demonstrating the potential of AI for accessibility.",
+                tags: ["Python", "OpenCV", "TensorFlow", "Computer Vision"]
+            },
+            "Goa Higher Education Dashboard": {
+                desc: "A state-level analytics solution developed for the Government of Goa to monitor higher education metrics. Processed and visualized complex AISHE datasets using Power BI, reducing manual reporting efforts by 40%. The dashboard empowered stakeholders with actionable insights into enrollment ratios and demographic trends.",
+                tags: ["Power BI", "Data Analytics", "Government", "Education"],
+                images: ["images copy/goa_hse.png"]
+            },
+            "Sales Performance Dashboard": {
+                desc: "A strategic BI tool designed for revenue forecasting and performance tracking. Aggregates multi-regional sales data into real-time visualizations using Power BI and SQL. Leveraged advanced DAX measures to identify key growth drivers, contributing to a 15% optimization in resource allocation.",
+                tags: ["Retail", "Power BI", "DAX", "SQL"],
+                images: ["images copy/sales.png"]
+            },
+            "HR Employee Analytics": {
+                desc: "A comprehensive workforce analytics dashboard focusing on attrition rates, salary distribution, and diversity metrics. Provides HR leadership with a data-driven overview of organizational health, facilitating better retention strategies and headcount planning through interactive filtering.",
+                tags: ["HR", "Power BI", "Excel", "Data Visualization"],
+                images: ["images copy/hr_dashboard.png"]
+            },
+            "Air Quality Analysis": {
+                desc: "An in-depth data science project analyzing air pollution trends across 195 cities. Leveraged Python and Pandas for cleaning and correlation analysis to identify critical hotspots and seasonal anomalies. The study revealed significant correlations between specific pollutants, providing a basis for targeted environmental interventions. Dataset Source: <a href='https://data.gov.in' target='_blank' class='underline decoration-black/30 hover:decoration-black transition-all'>data.gov.in</a>",
+                tags: ["Python", "Pandas", "EDA", "Environmental"],
+                images: ["images copy/air_quality.png"],
+                notebook: "images/resume/eda_visualizations.ipynb"
+            },
+            "Gemini AI Chat": {
+                desc: "An intelligent document analysis system powered by Google's Gemini AI. Enables users to interact with static PDF documents through semantic search and summarization. Features a modern React frontend with real-time analytics to track usage patterns and query performance.",
+                tags: ["React", "TypeScript", "Google Gemini", "AI/LLM"]
+            },
+            "BMW Parts Inventory System": {
+                desc: "An automated inventory management system tailored for automotive supply chains. Integrates predictive stock alerts and supplier performance scorecards to minimize stockouts. Built with Power BI and SQL, the system provides a unified view of inventory health, streamlining operations and reducing holding costs.",
+                tags: ["Automotive", "Power BI", "SQL", "Inventory Mgmt"],
+                images: ["images copy/bmw1.png", "images copy/bmw2.png", "images copy/bmw3.png", "images copy/bmw5.png"]
+            },
+            "Pure Three.js Projects": {
+                subtitle: "Procedural Geometry & Coding",
+                desc: `A collection of technical demonstrations and interactive 3D applications built entirely using code. Unlike standard workflows that import 3D models (GLB/GLTF), these projects construct complex shapes programmatically using Three.js primitives, custom buffer geometries, and mathematical algorithms.<br><br>
+                <strong>Collection Includes:</strong><br>
+                • <strong>Realme Phone:</strong> A highly detailed representation created solely through code with custom screen/body materials.<br>
+                • <strong>Industrial Molding Station:</strong> Complex simulation with mechanical animations and accurate spatial arrangement.<br>
+                • <strong>Gate Valve Assembly:</strong> Layer-by-layer construction of internal components, ideal for technical training.<br>
+                • <strong>Pipe Elbow Joint:</strong> Procedurally generated connected focusing on smooth curvature and flanges.<br>
+                • <strong>DC & BLDC Motors:</strong> Detailed breakdowns of stators, rotors, and windings for educational physics.<br>
+                • <strong>Quadcop Drone:</strong> Complete model with rotating propellers and aerodynamic frame.<br>
+                • <strong>Procedural Chair:</strong> Parametrically generated furniture demonstrating complex curved geometries.`,
+                tags: ["Three.js", "WebGL", "Procedural", "JavaScript"],
+                images: [
+                    "three.js/realmephn/realme1.png", "three.js/realmephn/realme2.png", "three.js/realmephn/realme3.png",
+                    "three.js/moldingstation/1.png", "three.js/moldingstation/2.png", "three.js/moldingstation/3.png",
+                    "three.js/Gate%20valve/g1.png", "three.js/Gate%20valve/g2.png", "three.js/Gate%20valve/g3.png",
+                    "three.js/drone/drone.png", "three.js/drone/drone2.png", "three.js/drone/drone3.png",
+                    "three.js/bldc_motor/bld1.png", "three.js/bldc_motor/bld2.png", "three.js/bldc_motor/bld3.png",
+                    "three.js/chair/c1.png", "three.js/chair/c2.png", "three.js/chair/c3.png",
+                    "three.js/elbow/el1.png", "three.js/elbow/el2.png", "three.js/elbow/el3.png",
+                    "three.js/dc_motorsimple/dc1.png", "three.js/dc_motorsimple/dc2.png", "three.js/dc_motorsimple/dc3.png",
+                    "three.js/othermodels/Squirrel_Cage_roto.png", "three.js/othermodels/pendulum.png"
+                ]
+            },
+            "Audiobook Player App": {
+                subtitle: "React Native & LibriVox API",
+                desc: `A modern, beautiful audiobook player built with React Native, Expo, and Reanimated. This app aggregates public domain audiobooks from LibriVox (via the Internet Archive), providing a premium listening experience for free content.<br><br>
+                <strong>Key Features:</strong><br>
+                • <strong>Dynamic Library:</strong> Browse curated collections (Romance, Classic, Sci-Fi) and search the vast LibriVox archive.<br>
+                • <strong>Modern UI:</strong> Smooth animations, glassmorphism effects, and custom 3D-style loaders.<br>
+                • <strong>Audio Player:</strong> Full-featured player with queue management, background playback, and lock screen controls.<br>
+                • <strong>Queuing System:</strong> Seamlessly play through chapters with auto-advance functionality.<br>
+                • <strong>Artist Profiles:</strong> Explore books by your favorite authors.`,
+                tags: ["React Native", "Expo", "Reanimated", "API Integration"],
+                images: [
+                    "images/audiobookap/WhatsApp%20Image%202026-01-16%20at%204.49.02%20PM%20(1).jpeg",
+                    "images/audiobookap/WhatsApp%20Image%202026-01-16%20at%204.49.01%20PM.jpeg",
+                    "images/audiobookap/WhatsApp%20Image%202026-01-16%20at%204.49.01%20PM%20(1).jpeg",
+                    "images/audiobookap/WhatsApp%20Image%202026-01-16%20at%204.49.01%20PM%20(2).jpeg",
+                    "images/audiobookap/WhatsApp%20Image%202026-01-16%20at%204.49.01%20PM%20(3).jpeg",
+                    "images/audiobookap/WhatsApp%20Image%202026-01-16%20at%204.49.02%20PM.jpeg",
+                    "images/audiobookap/WhatsApp%20Image%202026-01-16%20at%204.49.02%20PM%20(2).jpeg"
+                ]
+            }
+        };
+
+        const info = detailedInfo[title] || {};
+        const finalDesc = info.desc || urlDesc;
+        const finalTags = info.tags || ["Development", "Analytics", "Design"];
+
+        // 3. Populate UI
+        document.getElementById('project-title').textContent = title;
+
+        // Handle Subtitle
+        const subtitleEl = document.getElementById('project-subtitle');
+        if (info.subtitle) {
+            subtitleEl.textContent = info.subtitle;
+            subtitleEl.style.display = 'block';
+        } else {
+            subtitleEl.style.display = 'none';
+        }
+
+        document.getElementById('project-desc').innerHTML = finalDesc; // Changed to innerHTML to support links
+        document.getElementById('github-link').href = link;
+
+        // Notebook Button Logic
+        if (info.notebook) {
+            const btnContainer = document.getElementById('github-link').parentElement; // Parent of View Source btn
+
+            // Check if already exists to prevent dupes (though reload clears it usually)
+            if (!document.getElementById('notebook-link')) {
+                const nbBtn = document.createElement('a');
+                nbBtn.id = 'notebook-link';
+                nbBtn.href = info.notebook;
+                nbBtn.target = '_blank';
+                nbBtn.className = "inline-flex px-10 py-5 bg-black text-white rounded-full text-xs font-bold tracking-widest hover:scale-105 transition-all items-center space-x-4 uppercase group"; // Removed ml-4
+                nbBtn.innerHTML = `
+                    <i data-lucide="file-code-2" class="w-5 h-5"></i>
+                    <span>View Notebook</span>
+                `;
+                // Insert after GitHub link
+                document.getElementById('github-link').after(nbBtn);
+                // Re-init icons for the new button
+                lucide.createIcons();
+            }
+        }
+
+        // Populate Tags
+        const tagContainer = document.querySelector('.mt-20.pt-12.border-t.border-black\\/5.flex.flex-wrap.gap-4'); // Target the existing tag container div
+        if (tagContainer) {
+            tagContainer.innerHTML = finalTags.map(tag =>
+                `<span class="px-4 py-2 border border-black/10 rounded-full text-[10px] font-bold uppercase tracking-widest">${tag}</span>`
+            ).join('');
+        }
+
+        // 4. Image Gallery Logic
+        let textureList;
+
+        if (info.images && info.images.length > 0) {
+            // If project has specific images, use them
+            // Ensure the main 'img' param is included if it's not already there? 
+            // Usually 'img' param might be one of them. For safety let's just use the strict list + img at simple start.
+            // Actually, let's just prepending 'img' if it exists and isn't in the list?
+            // Simplest: just use the custom list. If 'img' is important it should be in the directory.
+            textureList = info.images;
+        } else {
+            // Fallback
+            textureList = [
+                img,
+                'images/wallpaper.png',
+                'images/wallpaperp.png',
+                'images/wallpaper3.png'
+            ].filter(url => url && url !== 'undefined' && url !== 'null');
+        }
+
+        let currentImgIndex = 0;
+        const containerId = 'model-container';
+        const container = document.getElementById(containerId);
+
+        const updateTexture = (index) => {
+            const url = textureList[index];
+            if (url) {
+                container.dispatchEvent(new CustomEvent('update-texture', { detail: { url } }));
+            }
+        };
+
+        document.getElementById('img-prev').addEventListener('click', () => {
+            currentImgIndex = (currentImgIndex - 1 + textureList.length) % textureList.length;
+            updateTexture(currentImgIndex);
+        });
+
+        document.getElementById('img-next').addEventListener('click', () => {
+            currentImgIndex = (currentImgIndex + 1) % textureList.length;
+            updateTexture(currentImgIndex);
+        });
+
+        // Right Panel Arrows Binding
+        setTimeout(() => { // Small timeout to ensure elements exist if DOM order varies, though script is at bottom
+            const rPrev = document.getElementById('right-prev');
+            const rNext = document.getElementById('right-next');
+            if (rPrev && rNext) {
+                rPrev.addEventListener('click', () => {
+                    currentImgIndex = (currentImgIndex - 1 + textureList.length) % textureList.length;
+                    updateTexture(currentImgIndex);
+                });
+                rNext.addEventListener('click', () => {
+                    currentImgIndex = (currentImgIndex + 1) % textureList.length;
+                    updateTexture(currentImgIndex);
+                });
+            }
+        }, 100);
+
+        // 5. Init Model
+        if (type === 'mobile') {
+            initMobile(containerId, img);
+        } else {
+            initLaptop(containerId, img);
+        }
+    </script>
+</body>
+
+</html>
